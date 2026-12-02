@@ -65,6 +65,25 @@ async function main() {
     assert(countryToLocale("pt-BR") === "pt-BR", "Should pass through pt-BR");
   });
 
+  for (const locale of ["ja", "ko", "hi", "sv"]) {
+    await test(`countryToLocale - two-letter locale ${locale}`, async () => {
+      assert(countryToLocale(locale) === locale, `Should pass through ${locale}`);
+    });
+  }
+
+  await test("countryToLocale - country aliases remain case-insensitive", async () => {
+    for (const [country, locale] of [["jp", "ja"], ["kr", "ko"], ["in", "hi"], ["se", "sv"]]) {
+      assert(countryToLocale(country) === locale, `Expected ${country} to map to ${locale}`);
+      assert(countryToLocale(country.toUpperCase()) === locale, `Expected ${country.toUpperCase()} to map to ${locale}`);
+    }
+  });
+
+  await test("countryToLocale - mapped locales pass through unchanged", async () => {
+    for (const locale of new Set(Object.values(COUNTRY_TO_LOCALE))) {
+      assert(countryToLocale(locale) === locale, `Should pass through mapped locale ${locale}`);
+    }
+  });
+
   await test("countryToLocale - unknown country throws", async () => {
     let threw = false;
     try {
