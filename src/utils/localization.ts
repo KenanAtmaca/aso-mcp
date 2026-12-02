@@ -67,6 +67,9 @@ export function countryToLocale(code: string): string {
   const mapped = COUNTRY_TO_LOCALE[code.toLowerCase()];
   if (mapped) return mapped;
 
+  // Some canonical Apple locales are two letters but are not country aliases.
+  if (Object.hasOwn(LOCALE_TO_COUNTRY, code)) return code;
+
   // Fail loud: silently passing through unknown 2-char codes leads to opaque
   // App Store Connect 4xx errors. Tell the caller exactly what happened and
   // what valid options look like.
